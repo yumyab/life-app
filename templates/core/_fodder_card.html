@@ -1,0 +1,15 @@
+{% if not configured %}
+ <p class="muted">RSS reader isn’t linked yet.</p>
+{% elif error %}
+ <p class="muted">couldn’t reach the reader.
+  <a href="#" hx-get="{% url 'core:fodder_card' %}" hx-target="#fodder-body" hx-swap="innerHTML">retry</a></p>
+{% elif entries %}
+ <ul class="dlist">
+  {% for e in entries %}
+   <li><a href="{{ e.link }}" target="_blank" rel="noopener">{{ e.title }}</a>
+    <span class="chip">{{ e.feed }}{% if e.when %} · {{ e.when|date:"j M" }}{% endif %}</span></li>
+  {% endfor %}
+ </ul>
+{% else %}
+ <p class="muted">No reads yet — add feeds in <a href="{{ url }}" target="_blank" rel="noopener">fodder</a>.</p>
+{% endif %}

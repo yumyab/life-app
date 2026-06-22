@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}life · planet{% endblock %}
+{% block head %}<style>
+ #stage{position:fixed;left:0;right:0;top:58px;bottom:0;
+  background:#05060f;
+  background-image:radial-gradient(1200px 700px at 50% 38%,rgba(40,40,90,.55),transparent 60%),
+    radial-gradient(900px 600px at 18% 80%,rgba(80,40,90,.35),transparent 55%),
+    linear-gradient(#05060f,#08081a);}
+ #search{position:fixed;top:64px;left:1rem;z-index:20;max-width:200px;background:#10131fcc;color:#dfe;border-color:#2a3450}
+ .viewbar{position:fixed;top:64px;right:1rem;z-index:20}
+ .pcap{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:20;color:#9fb0d8;font-style:italic;font-size:.85rem;opacity:.65;pointer-events:none}
+</style>{% endblock %}
+{% block content %}
+<input id="search" placeholder="search the stars…">
+<div class="viewbar">{% include "core/_views_nav.html" %}</div>
+<div id="stage" data-theme="planet"></div>
+<p class="pcap">your notes, adrift — folders orbit the sun, loose notes drift the outer belt · hover to read, click to open</p>
+{% endblock %}
+{% block scripts %}<script src="https://unpkg.com/konva@9/konva.min.js"></script><script src="{% static 'js/planet.js' %}"></script>{% endblock %}

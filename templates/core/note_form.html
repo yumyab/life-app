@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}life · {% if note %}edit note{% else %}new note{% endif %}{% endblock %}
+{% block content %}
+<h2>{% if note %}edit note{% else %}new note{% endif %}</h2>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+ <input name="title" placeholder="title" value="{{ note.title|default:'' }}" required>
+ <textarea name="content" rows="10" placeholder="write…">{{ note.content|default:'' }}</textarea>
+ {% if note.image %}<p><img src="{% url 'core:note_image' note.pk %}" alt="" style="max-height:170px;border-radius:.6rem"><br><label><input type="checkbox" name="remove_image"> remove image</label></p>{% endif %}
+ <label>image <input type="file" name="image" accept="image/*"></label>
+ <label>visibility
+  <select name="visibility">
+   <option value="ours" {% if note.visibility == 'ours' or not note %}selected{% endif %}>Ours (shared)</option>
+   <option value="mine" {% if note.visibility == 'mine' %}selected{% endif %}>Mine (private)</option>
+  </select>
+ </label>
+ <button type="submit">save</button>
+ <a href="{% url 'core:note_list' %}" role="button" class="secondary outline">cancel</a>
+</form>
+
+<section style="margin-top:1.5rem">
+ <div role="group">
+  <button type="button" class="secondary" hx-post="{% url 'core:note_salad' %}" hx-include="[name='content']" hx-target="#muse-panel" hx-swap="outerHTML" hx-indicator="#muse-wait">🜂 word salad</button>
+  <button type="button" class="secondary outline" hx-post="{% url 'core:note_salad_ai' %}" hx-include="[name='content']" hx-target="#muse-panel" hx-swap="outerHTML" hx-indicator="#muse-wait">🜂 word salad ✦ (ai)</button>
+ </div>
+ <small class="muted"> free word association — local cut-up, or AI. both add on, never overwrite.</small>
+ <div id="muse-wait" class="htmx-indicator shimmer" style="margin-top:.6rem"></div>
+ <div id="muse-panel"></div>
+</section>
+
+{% if note %}
+<form method="post" action="{% url 'core:note_delete' note.pk %}" onsubmit="return confirm('delete this note?')" style="margin-top:1.5rem">{% csrf_token %}
+ <button type="submit" class="secondary outline" style="color:var(--pico-del-color)">delete</button>
+</form>
+{% endif %}
+
+<script>
+function museInsert(){
+  const ta=document.querySelector('textarea[name=content]');
+  const el=document.getElementById('muse-text');
+  if(!ta||!el) return;
+  ta.value += (ta.value.trim()? '\n\n':'') + el.innerText.trim();
+  ta.focus();
+}
+</script>
+{% endblock %}

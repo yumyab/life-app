@@ -1,0 +1,11 @@
+{% if not configured %}
+ <small class="muted">Home Assistant isn't linked yet. <a href="{% url 'core:home_dash' %}">set it up →</a></small>
+{% else %}
+ <ul class="dlist">
+  <li><span>💡 Lights</span> <span class="chip">{{ lights_on }} on / {{ total_lights }}</span></li>
+  {% for m in d.media %}
+   <li><span>🔊 {{ m.name }}</span> <span class="chip">{{ m.state }}{% if m.title %} · {{ m.title }}{% endif %}</span></li>
+  {% endfor %}
+ </ul>
+ <small class="muted" style="display:block;margin-top:.45rem"><a href="{% url 'core:home_dash' %}">control the house →</a></small>
+{% endif %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load lifemd %}
+{% load static %}
+{% block title %}life · {{ convo.title|default:"assistant" }}{% endblock %}
+{% block head %}<style>
+ /* ambient living orb behind the whole conversation (the .js magic) */
+ .chat-aura{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+ .chat-aura .orb-bg{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.6s ease}
+ .chat-aura .orb-bg.on{opacity:.26}
+ [data-theme=dark] .chat-aura .orb-bg.on{opacity:.34}
+ #chat-log{display:flex;flex-direction:column;gap:.15rem;margin-bottom:1rem}
+ .msg{display:flex}.msg.user{justify-content:flex-end}
+ .bubble{max-width:82%;padding:.5rem .85rem;border-radius:1.1rem;line-height:1.5}
+ /* user — solid pink, readable in both themes */
+ .msg.user .bubble{background:#f3c6e6;color:#3a2a35;border-bottom-right-radius:.3rem}
+ [data-theme=dark] .msg.user .bubble{background:#c46fa8;color:#fbeef6}
+ /* assistant — soft gradient + teal glow accent; explicit colour so it never goes light-on-light */
+ .msg.bot .bubble{background:linear-gradient(180deg,#fdf2f8,#f4eaf1);color:#2c2a29;border:1px solid var(--pico-card-border-color);border-left:2px solid var(--pico-secondary);box-shadow:0 1px 10px rgba(31,201,150,.10);border-bottom-left-radius:.3rem}
+ [data-theme=dark] .msg.bot .bubble{background:linear-gradient(180deg,#241526,#1d1322);color:#ece6ea;border-color:#322a39;border-left-color:var(--pico-secondary);box-shadow:0 1px 12px rgba(31,201,150,.16)}
+ [data-theme=dark] .bubble code{background:#3a2030;color:#f0b8d6}
+ [data-theme=dark] .bubble pre{background:#241c2a}
+ [data-theme=dark] .bubble blockquote{color:#cfa9c2;border-left-color:var(--pico-primary)}
+ .bubble p{margin:0}.bubble p + p{margin-top:.5rem}
+ .bubble ul,.bubble ol{margin:.3rem 0 .3rem 1.15rem;padding:0}
+ .bubble li{margin:.12rem 0}
+ .bubble code{background:#f1e3ea;padding:.05rem .3rem;border-radius:.3rem;font-size:.86em}
+ .bubble pre{background:#f6eef2;padding:.5rem .6rem;border-radius:.5rem;overflow:auto;margin:.3rem 0}
+ .bubble pre code{background:none;padding:0}
+ .bubble a{text-decoration:underline}
+ .bubble blockquote{margin:.3rem 0;padding-left:.7rem;border-left:3px solid var(--pico-primary);color:#6a4a5a}
+ form.chat{position:sticky;bottom:.5rem;background:var(--pico-background-color);padding-top:.4rem}
+ form.chat .composer{display:flex;flex-wrap:nowrap;gap:.5rem;align-items:flex-end}
+ form.chat textarea{flex:1 1 auto;min-width:0;margin:0;resize:none;min-height:2.7rem;max-height:40vh;line-height:1.5;overflow-y:auto;font-style:italic}
+ form.chat .composer button{flex:0 0 auto;width:auto;margin:0;white-space:nowrap}
+ /* desktop: keep the conversation a comfortable centered column, not full-bleed */
+ @media(min-width:769px){
+  #chat-log,form.chat{max-width:52rem;margin-inline:auto;width:100%}
+ }
+</style>{% endblock %}
+{% block content %}
+<div class="chat-aura" aria-hidden="true"><canvas id="orb" class="orb-bg"></canvas></div>
+<p style="margin-bottom:.2rem"><a href="{% url 'core:chat' %}">← conversations</a></p>
+<hgroup><h2 style="margin-bottom:.2rem">✦ {{ convo.title|default:"assistant" }}</h2><p class="muted">ask about your week, or tell me to add a task, note, list item, or event. <small>· Enter sends · Shift+Enter for a new line · markdown supported</small></p></hgroup>
+<div id="chat-log">
+ {% for m in history %}
+  <div class="msg {% if m.role == 'user' %}user{% else %}bot{% endif %}"><div class="bubble">{{ m.content|md }}</div></div>
+ {% empty %}
+  <div class="msg bot"><div class="bubble">Hi! Try “what’s on this week?”, “add milk to groceries”, or “remind me to call the plumber tomorrow”.</div></div>
+ {% endfor %}
+</div>
+<form id="chat-form" class="chat" hx-post="{% url 'core:chat_send' convo.id %}" hx-target="#chat-log" hx-swap="beforeend">
+ <div class="composer">
+  <textarea id="chat-input" name="message" placeholder="ask or tell me…  ·  🎙 speak" required rows="1"></textarea>
+  <button type="button" class="mic-btn secondary outline" data-mic-target="#chat-input" title="dictate — speak and it fills the box">🎙</button>
+  <button type="submit">send</button>
+ </div>
+</form>
+<script>
+(function(){
+ var form=document.getElementById('chat-form'),input=document.getElementById('chat-input'),log=document.getElementById('chat-log');
+ function esc(s){return s.replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+ function bubble(role,html){var d=document.createElement('div');d.className='msg '+(role==='user'?'user':'bot');d.innerHTML='<div class="bubble">'+html+'</div>';return d;}
+ function grow(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,window.innerHeight*0.4)+'px';}
+ input.addEventListener('input',grow);
+ input.addEventListener('keydown',function(e){ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); if(input.value.trim()) form.requestSubmit(); } });
+ form.addEventListener('htmx:beforeRequest',function(){
+   var v=input.value.trim(); if(!v) return;
+   log.appendChild(bubble('user',esc(v).replace(/\n/g,'<br>')));
+   var t=bubble('bot','<span class="thinking"><i></i><i></i><i></i></span>'); t.id='thinking'; log.appendChild(t);
+   t.scrollIntoView({behavior:'smooth',block:'end'});
+ });
+ form.addEventListener('htmx:afterRequest',function(){
+   var t=document.getElementById('thinking'); if(t) t.remove();
+   form.reset(); grow(); input.focus();
+   if(log.lastElementChild) log.lastElementChild.scrollIntoView({behavior:'smooth',block:'end'});
+ });
+ if(log.lastElementChild) log.lastElementChild.scrollIntoView({block:'end'});
+})();
+</script>
+<script type="module" src="{% static 'js/orb.js' %}"></script>
+{% endblock %}

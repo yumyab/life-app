@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}life · tree{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'tree.css' %}">
+<style>.tree-container .column{background:#fdf6f9}.tree-list a{background:#fffafd}.tree-list a:hover{background:#facef3}</style>{% endblock %}
+{% block content %}
+{% include "core/_views_nav.html" %}
+<input id="search" class="" placeholder="search notes…" oninput="document.querySelectorAll('.tree-list li').forEach(li=>{li.style.display=li.innerText.toLowerCase().includes(this.value.toLowerCase())?'':'none'})" style="display:block;margin:0 auto 1rem;max-width:300px">
+<div class="tree-container">
+ <div class="column"><h2>no folder</h2><ul class="tree-list">
+  {% for n in nofolder %}<li><a href="{% url 'core:note_edit' n.pk %}">{% if n.image %}<img src="{% url 'core:note_image' n.pk %}" class="thumbnail" alt="">{% endif %}{{ n.title }}</a></li>{% endfor %}
+ </ul></div>
+ {% for col in cols %}
+ <div class="column"><h2>{{ col.folder.name }}</h2><ul class="tree-list">
+  {% for n in col.notes %}<li><a href="{% url 'core:note_edit' n.pk %}">{% if n.image %}<img src="{% url 'core:note_image' n.pk %}" class="thumbnail" alt="">{% endif %}{{ n.title }}</a></li>{% endfor %}
+ </ul></div>
+ {% endfor %}
+</div>
+{% endblock %}

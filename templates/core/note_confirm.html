@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Delete "{{ note.title }}"?</h2>
+<form method="post">{% csrf_token %}<button type="submit" style="color:var(--pico-del-color)">Delete</button>
+<a href="{% url 'core:note_list' %}" role="button" class="secondary">Cancel</a></form>
+{% endblock %}

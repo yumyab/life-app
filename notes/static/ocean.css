@@ -1,0 +1,52 @@
+.ocean-container {
+  position: relative;
+  width: 100vh;
+  height: 100vh;
+  background-color: #e0f7fa;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.search-bar {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 10;
+}
+
+.search-bar input {
+  padding: 10px;
+  width: 200px;
+  border: none;
+  border-radius: 5px;
+  font-size: 16px;
+}
+
+.ocean-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  font-family: "Baskerville";
+  opacity: 60%;
+  transition: opacity 0.5s ease-in-out;
+}
+
+.button-container {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  z-index: 10;
+}
+
+.button-container button {
+  padding: 10px 20px;
+  background-color: #d5ffd6b6;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-right: 10px;
+}

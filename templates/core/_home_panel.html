@@ -1,0 +1,62 @@
+<div id="home-panel">
+{% if d.media %}
+<article><header><strong>🔊 speakers &amp; music</strong></header>
+ {% for mp in d.media %}
+ <div style="border-bottom:1px solid var(--pico-muted-border-color);padding:.5rem 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem">
+   <div><strong>{{ mp.name }}</strong> <span class="chip">{{ mp.state }}</span>{% if mp.source %} <span class="chip">{{ mp.source }}</span>{% endif %}{% if mp.title %}<br><small class="muted">♪ {{ mp.title }}</small>{% endif %}</div>
+   <div role="group" style="margin:0">
+    <button class="outline" hx-post="{% url 'core:home_action' %}" hx-vals='{"entity":"{{ mp.id }}","action":"vol_down"}' hx-target="#home-panel" hx-swap="outerHTML">–</button>
+    <button class="outline" hx-post="{% url 'core:home_action' %}" hx-vals='{"entity":"{{ mp.id }}","action":"prev"}' hx-target="#home-panel" hx-swap="outerHTML">⏮</button>
+    <button class="outline" hx-post="{% url 'core:home_action' %}" hx-vals='{"entity":"{{ mp.id }}","action":"playpause"}' hx-target="#home-panel" hx-swap="outerHTML">⏯</button>
+    <button class="outline" hx-post="{% url 'core:home_action' %}" hx-vals='{"entity":"{{ mp.id }}","action":"next"}' hx-target="#home-panel" hx-swap="outerHTML">⏭</button>
+    <button class="outline" hx-post="{% url 'core:home_action' %}" hx-vals='{"entity":"{{ mp.id }}","action":"vol_up"}' hx-target="#home-panel" hx-swap="outerHTML">+</button>
+   </div>
+  </div>
+  {% if mp.sources %}
+  <div class="chips" style="margin-top:.4rem">
+   <small class="muted" style="align-self:center">presets:</small>
+   {% for n in "123456"|make_list %}
+    <button class="secondary outline" style="padding:.05rem .55rem" hx-post="{% url 'core:home_action' %}" hx-vals='{"entity":"{{ mp.id }}","action":"preset:{{ n }}"}' hx-target="#home-panel" hx-swap="outerHTML">{{ n }}</button>
+   {% endfor %}
+   <small class="muted" style="align-self:center;margin-left:.4rem">source:</small>
+   {% for src in mp.sources %}
+    <button class="secondary {% if mp.source != src %}outline{% endif %}" style="padding:.05rem .55rem" hx-post="{% url 'core:home_action' %}" hx-vals='{"entity":"{{ mp.id }}","action":"source:{{ src }}"}' hx-target="#home-panel" hx-swap="outerHTML">{{ src }}</button>
+   {% endfor %}
+  </div>
+  {% endif %}
+  {% if mp.modes %}
+  <form hx-post="{% url 'core:home_action' %}" hx-target="#home-panel" hx-swap="outerHTML" style="margin:.45rem 0 0">
+   <input type="hidden" name="entity" value="{{ mp.id }}">
+   <select name="action" onchange="this.form.requestSubmit()" style="font-size:.8rem;padding:.15rem .4rem;width:auto;display:inline-block">
+    <option value="">EQ…</option>
+    {% for m in mp.modes %}<option value="eq:{{ m }}">{{ m }}</option>{% endfor %}
+   </select>
+  </form>
+  {% endif %}
+ </div>
+ {% endfor %}
+ <small class="muted" style="display:block;margin-top:.4rem">Tip: save Tidal / Spotify / radio stations to presets 1–6 in the WiiM Home app, then trigger them here.</small>
+</article>
+{% endif %}
+{% if d.lights %}
+<article><header><strong>💡 lights</strong></header>
+ <div class="grid">
+ {% for l in d.lights %}
+  <button class="secondary {% if not l.on %}outline{% endif %}" hx-post="{% url 'core:home_action' %}" hx-vals='{"entity":"{{ l.id }}","action":"toggle"}' hx-target="#home-panel" hx-swap="outerHTML">{{ l.name }} {% if l.on %}●{% else %}○{% endif %}</button>
+ {% endfor %}
+ </div>
+</article>
+{% endif %}
+{% if d.scenes %}
+<article><header><strong>✦ scenes</strong></header>
+ {% for sc in d.scenes %}<button class="outline" style="margin:.15rem" hx-post="{% url 'core:home_action' %}" hx-vals='{"entity":"{{ sc.id }}","action":"scene"}' hx-target="#home-panel" hx-swap="outerHTML">{{ sc.name }}</button>{% endfor %}
+</article>
+{% endif %}
+{% if d.temps %}
+<article><header><strong>🌡 sensors</strong></header><div class="chips">{% for t in d.temps %}<span class="chip">{{ t.name }} · {{ t.value }}{{ t.unit }}</span>{% endfor %}</div></article>
+{% endif %}
+{% if not d.media and not d.lights and not d.scenes and not d.temps %}
+<p class="muted">connected ({{ d.count }} entities) — but no lights, speakers or scenes surfaced. check they're exposed in HA.</p>
+{% endif %}
+</div>

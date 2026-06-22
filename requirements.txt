@@ -1,0 +1,19 @@
+Django>=5.0,<5.1
+psycopg[binary]
+whitenoise
+python-dotenv
+django-htmx
+gunicorn
+pillow
+httpx
+anthropic
+markdown
+bleach
+pywebpush
+pgvector
+google-auth
+google-auth-oauthlib
+google-api-python-client
+
+# Optional: only needed to run the MCP server (life_mcp.py)
+mcp

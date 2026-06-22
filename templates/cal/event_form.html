@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{% if ev %}edit event{% else %}new event{% endif %}</h2>
+<form method="post">{% csrf_token %}
+ <input name="title" placeholder="title" value="{{ ev.title|default:'' }}" required>
+ <label>start <input type="datetime-local" name="start" value="{{ ev.start|date:'Y-m-d\TH:i' }}" required></label>
+ <label><input type="checkbox" name="all_day" {% if ev.all_day %}checked{% endif %}> all day</label>
+ <input name="location" placeholder="location" value="{{ ev.location|default:'' }}">
+ <textarea name="notes" rows="3" placeholder="notes">{{ ev.notes|default:'' }}</textarea>
+ <label>visibility <select name="visibility"><option value="ours" {% if ev.visibility == 'ours' or not ev %}selected{% endif %}>Ours</option><option value="mine" {% if ev.visibility == 'mine' %}selected{% endif %}>Mine</option></select></label>
+ <button type="submit">save</button> <a href="{% url 'cal:month' %}" role="button" class="secondary outline">cancel</a>
+</form>
+{% if ev %}<form method="post" action="{% url 'cal:event_delete' ev.pk %}" onsubmit="return confirm('delete?')" style="margin-top:1rem">{% csrf_token %}<button class="secondary outline" style="color:var(--pico-del-color)">delete</button></form>{% endif %}
+{% endblock %}

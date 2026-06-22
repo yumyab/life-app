@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}life · lists{% endblock %}
+{% block content %}
+<h2>Lists</h2>
+<form action="{% url 'planner:list_create' %}" method="post">{% csrf_token %}
+ <fieldset role="group">
+  <input name="name" placeholder="New list (e.g. Groceries)…" required>
+  <button type="submit">Create</button>
+ </fieldset>
+</form>
+<ul>
+ {% for b in boards %}<li><a href="{% url 'planner:list_detail' b.pk %}">{{ b.name }}</a> <span class="chip">{{ b.get_visibility_display }}</span></li>
+ {% empty %}<li><small>No lists yet.</small></li>{% endfor %}
+</ul>
+<a href="/">← home</a>
+{% endblock %}

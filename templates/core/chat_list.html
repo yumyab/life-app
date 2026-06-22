@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}life · conversations{% endblock %}
+{% block content %}
+<hgroup><h2>✦ conversations</h2><p class="muted">your chats with the assistant — pick one up where you left off, or start fresh.</p></hgroup>
+<a href="{% url 'core:chat_new' %}" role="button">+ new conversation</a>
+<div style="margin-top:1rem">
+ {% for c in convos %}
+ <article style="margin:.4rem 0">
+  <a href="{% url 'core:chat_thread' c.id %}" style="font-style:italic;font-size:1.05rem">{{ c.title|default:"untitled" }}</a>
+  <div class="chips" style="align-items:center">
+   <span class="chip">{{ c.updated_at|date:"D j M, H:i" }}</span>
+   <span class="chip">{{ c.messages.count }} message{{ c.messages.count|pluralize }}</span>
+  </div>
+  <form method="post" action="{% url 'core:chat_delete' c.id %}" onsubmit="return confirm('delete this conversation?')" style="margin:.2rem 0 0">{% csrf_token %}<button class="secondary outline" style="padding:.1rem .55rem">delete</button></form>
+ </article>
+ {% empty %}
+ <p class="muted">no conversations yet — start one above.</p>
+ {% endfor %}
+</div>
+<a href="/">← home</a>
+{% endblock %}

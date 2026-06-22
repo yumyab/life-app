@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}life · calendar{% endblock %}
+{% block head %}<style>
+ .cal-top{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:.6rem;margin-bottom:.3rem}
+ .cal-top hgroup{margin:0}.cal-top h2{margin:0}
+ .cal-nav{margin:0}.cal-nav a{margin-right:.8rem}
+ .cal-toggles{display:flex;gap:1rem;flex-wrap:wrap;align-items:center;margin:.2rem 0 .9rem;font-size:.9rem}
+ .cal-toggles > span{color:var(--pico-muted-color)}
+ .cal-toggles label{display:inline-flex;align-items:center;gap:.35rem;cursor:pointer;margin:0}
+ .cal-toggles input{margin:0;width:auto}
+ .swatch{width:.72rem;height:.72rem;border-radius:.2rem;display:inline-block}
+ .sw-event{background:var(--pico-primary)}.sw-task{background:var(--pico-secondary)}.sw-google{background:#7aa7ff}
+ table.cal{table-layout:fixed;width:100%;border-collapse:separate;border-spacing:3px;margin:0}
+ table.cal th{font-weight:500;font-style:italic;color:var(--pico-muted-color);padding:.2rem .3rem;font-size:.8rem;text-align:left;border:none;background:none}
+ table.cal td{vertical-align:top;height:5.4rem;padding:.25rem;border-radius:.5rem;background:var(--pico-card-sectioning-background-color);border:1px solid var(--pico-card-border-color)}
+ table.cal td.out{opacity:.4}
+ table.cal td.today{outline:2px solid var(--pico-primary);outline-offset:-1px}
+ td .daynum{font-size:.78rem;color:var(--pico-muted-color);margin-bottom:.15rem}
+ td.today .daynum{color:var(--pico-primary);font-weight:700}
+ .ev{display:block;margin:.12rem 0;padding:.06rem .35rem;border-radius:.32rem;font-size:.72rem;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-style:normal}
+ a.ev{text-decoration:none}
+ .ev-event{background:#f6e3ec;color:#8a3a6a;border-left:2px solid var(--pico-primary)}
+ .ev-task{background:#d7f0e3;color:#1f5a40;border-left:2px solid var(--pico-secondary)}
+ .ev-google{background:#e2ecff;color:#2f4f9e;border-left:2px solid #7aa7ff}
+ .ev:hover{filter:brightness(.97)}
+ [data-theme=dark] table.cal td{background:var(--pico-card-background-color)}
+ [data-theme=dark] .ev-event{background:#3a2030;color:#f3c0dd}
+ [data-theme=dark] .ev-task{background:#1f3a2e;color:#bfe9d4}
+ [data-theme=dark] .ev-google{background:#23315c;color:#c2d4ff}
+ /* source toggles */
+ #cal.hide-event .ev-event,#cal.hide-task .ev-task,#cal.hide-google .ev-google{display:none}
+ @media(max-width:640px){table.cal td{height:4.2rem}.ev{font-size:.62rem;padding:.05rem .25rem}table.cal th{font-size:.68rem}}
+</style>{% endblock %}
+{% block content %}
+<div class="cal-top">
+ <hgroup><h2>{{ month_name }} {{ y }}</h2></hgroup>
+ <p class="cal-nav lens"><a href="?y={{ prev.year }}&m={{ prev.month }}">← prev</a><a href="{% url 'cal:month' %}">today</a><a href="?y={{ next.year }}&m={{ next.month }}">next →</a><a href="{% url 'cal:event_new' %}">+ event</a></p>
+</div>
+
+<div class="cal-toggles">
+ <span>show:</span>
+ <label><input type="checkbox" data-cal-toggle="event" checked><span class="swatch sw-event"></span> events</label>
+ <label><input type="checkbox" data-cal-toggle="task" checked><span class="swatch sw-task"></span> tasks</label>
+ {% if gcal_connected %}<label><input type="checkbox" data-cal-toggle="google" checked><span class="swatch sw-google"></span> google{% if gcal_email %} <small class="muted">· {{ gcal_email }}</small>{% endif %}</label>
+ {% else %}<a href="{% url 'cal:google_connect' %}"><span class="swatch sw-google"></span> connect google</a>{% endif %}
+</div>
+
+<table class="cal" id="cal">
+ <thead><tr><th>sun</th><th>mon</th><th>tue</th><th>wed</th><th>thu</th><th>fri</th><th>sat</th></tr></thead>
+ <tbody>
+ {% for week in weeks %}<tr>
+  {% for c in week %}
+   <td class="{% if c.out %}out{% endif %}{% if c.today %} today{% endif %}">
+    <div class="daynum">{{ c.d.day }}</div>
+    {% for kind, obj in c.items %}
+     {% if kind == 'task' %}<span class="ev ev-task" title="{{ obj.title }}">✓ {{ obj.title }}</span>
+     {% elif kind == 'google' %}<a class="ev ev-google" href="{{ obj.url }}" target="_blank" rel="noopener" title="{{ obj.title }}">{% if not obj.all_day %}{{ obj.when|date:"H:i" }} {% endif %}{{ obj.title }}</a>
+     {% else %}<a class="ev ev-event" href="{% url 'cal:event_edit' obj.pk %}" title="{{ obj.title }}">{% if not obj.all_day %}{{ obj.start|date:"H:i" }} {% endif %}{{ obj.title }}</a>{% endif %}
+    {% endfor %}
+   </td>
+  {% endfor %}
+ </tr>{% endfor %}
+ </tbody>
+</table>
+
+{% if feed %}<p class="muted" style="margin-top:.7rem"><small>📆 subscribe on a phone (read-only native calendar):<br><code>{{ request.scheme }}://{{ request.get_host }}{% url 'cal:ics' feed %}</code></small></p>{% endif %}
+<a href="/">← home</a>
+
+<script>
+(function(){
+ var cal=document.getElementById('cal'); if(!cal) return;
+ var KEY='life-cal-hide', hidden={};
+ try{ hidden=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){}
+ function apply(){
+  ['event','task','google'].forEach(function(k){
+   cal.classList.toggle('hide-'+k, !!hidden[k]);
+   var cb=document.querySelector('[data-cal-toggle="'+k+'"]'); if(cb) cb.checked=!hidden[k];
+  });
+ }
+ apply();
+ document.querySelectorAll('[data-cal-toggle]').forEach(function(cb){
+  cb.addEventListener('change',function(){
+   hidden[cb.dataset.calToggle]=!cb.checked;
+   try{ localStorage.setItem(KEY,JSON.stringify(hidden)); }catch(e){}
+   apply();
+  });
+ });
+})();
+</script>
+{% endblock %}

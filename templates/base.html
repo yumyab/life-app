@@ -1,0 +1,239 @@
+{% load static %}
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* set theme before paint — no flash */(function(){try{var t=localStorage.getItem('life-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<title>{% block title %}life{% endblock %}</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#f5d0c5">
+<link rel="icon" type="image/svg+xml" href="{% static 'pwa/favicon.svg' %}">
+<link rel="icon" type="image/png" sizes="192x192" href="{% static 'pwa/icon-192.png' %}">
+<link rel="apple-touch-icon" href="{% static 'pwa/icon-180.png' %}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+<script src="https://unpkg.com/htmx.org@2.0.4"></script>
+{% block head %}{% endblock %}
+<style>
+ /* ── reborn from the 2024 life design: ethereal pastel + teal glow + Garamond italics ── */
+ :root:not([data-theme=dark]){
+   --pico-font-family: 'Libre Baskerville', Georgia, serif;
+   --pico-line-height: 1.65;
+   --pico-border-radius: .7rem;
+   font-size: 70%;            /* compact UI: ~30% smaller (root rem) */
+   --pico-background-color:#faf5f2;                 /* pale warm, not cold white */
+   --pico-color:#2c2a29;
+   --pico-h1-color:#1f1f1f; --pico-h2-color:#5a3a4a; --pico-h3-color:#6a4a5a;
+   --pico-muted-color:#9a8a8f;
+   --pico-muted-border-color:#f0dfe2;
+   --pico-primary:#d98ac0; --pico-primary-hover:#c46fa8;            /* pastel pink */
+   --pico-primary-background:#f3c6e6; --pico-primary-hover-background:#ecb0da;
+   --pico-primary-underline:rgba(217,138,192,.4);
+   --pico-primary-inverse:#3a2a35;
+   --pico-secondary:#7fc9a3; --pico-secondary-hover:#69b790;        /* mint */
+   --pico-secondary-background:#cdeede; --pico-secondary-hover-background:#bbe7d0;
+   --pico-secondary-inverse:#1f3a2e;
+   --pico-contrast:#5a3a4a; --pico-contrast-hover:#422a35;
+   --pico-card-background-color:#fdf6f9;                            /* translucent pink wash */
+   --pico-card-border-color:#f3e2e7;
+   --pico-card-sectioning-background-color:#fbeef4;
+   --pico-form-element-background-color:#fffafd;
+   --pico-form-element-border-color:#ecd6dd;
+   --pico-form-element-active-border-color:#d98ac0;
+   --pico-box-shadow: 0 2px 8px rgba(120,80,100,.08);
+ }
+ @keyframes glow{
+   0%{ color:#2c2a29; text-shadow:none; }
+   50%{ color:rgb(31,201,150); text-shadow:0 0 12px rgba(31,201,150,.55); }
+   100%{ color:#2c2a29; text-shadow:none; }
+ }
+ body{
+   background-image:
+     radial-gradient(1100px 700px at 12% -10%, rgba(250,127,189,.07), transparent 60%),
+     radial-gradient(900px 600px at 108% 0%, rgba(127,201,163,.08), transparent 55%);
+   background-attachment: fixed; padding-bottom:3rem;
+ }
+ h1,h2,h3,.brand{ font-family:'EB Garamond','Libre Baskerville',serif; font-style:italic; letter-spacing:.01em; }
+ .brand{ animation:glow 6s ease-in-out infinite; text-decoration:none; font-size:1.5rem; }
+ main h1, main h2{ font-style:italic; }
+ a{ font-style:italic; color:#2c2a29; text-decoration:none; transition:color .2s ease; }
+ a:hover{ color:rgb(250,113,113); }                                 /* coral */
+ article{ box-shadow:var(--pico-box-shadow); border:1px solid var(--pico-card-border-color); }
+ /* ghost lowercase-italic buttons, faded → bright (their signature) */
+ button, [role=button]{ font-style:italic; text-transform:lowercase; transition:opacity .4s ease, background-color .3s ease; }
+ nav{ background:rgba(245,208,197,.35); border-radius:.7rem; backdrop-filter:saturate(1.2); }
+ nav a{ opacity:.7; transition:opacity .4s ease; } nav a:hover{ opacity:1; }
+ .chips{display:flex;gap:.3rem;flex-wrap:wrap;margin:.25rem 0}
+ .chip{font-size:.68rem;padding:.08rem .55rem;border-radius:1rem;background:#f6e3ec;color:#8a5a72;white-space:nowrap;font-style:italic}
+ .tasks{padding:0;margin:0}.tasks li{list-style:none;border-bottom:1px solid var(--pico-muted-border-color);padding:.45rem 0}
+ .tasks label{margin:0}
+ .lens a{margin-right:.7rem;font-size:.9rem}.lens a.on{font-weight:700;color:rgb(31,201,150)}
+ .muted{color:var(--pico-muted-color)}
+ .created{ text-align:right; color:rgb(31,201,150); font-style:italic; opacity:.8; }
+ article.muse{ background:linear-gradient(180deg,#fdf2f8,#f6eaf2); border-left:3px solid var(--pico-primary); }
+ article.muse #muse-text{ font-family:'EB Garamond',serif; font-style:italic; color:#5a3a4a; line-height:1.95; }
+
+ /* ── ethereal loading ───────────────────────────────────────────── */
+ @keyframes lifeflow{0%{transform:translateX(-120%)}100%{transform:translateX(560%)}}
+ #loadbar{position:fixed;top:0;left:0;right:0;height:2px;z-index:9999;overflow:hidden;opacity:0;transition:opacity .3s ease;pointer-events:none}
+ #loadbar.on{opacity:1}
+ #loadbar::before{content:"";position:absolute;top:0;left:0;height:100%;width:18%;border-radius:2px;
+   background:linear-gradient(90deg,transparent,rgb(31,201,150),#d98ac0,transparent);
+   box-shadow:0 0 10px rgba(31,201,150,.55);animation:lifeflow 1.15s ease-in-out infinite}
+ button.htmx-request,.htmx-request button[type=submit],[role=button].htmx-request{opacity:.55;transition:opacity .2s}
+ .htmx-indicator{opacity:0;transition:opacity .25s ease}
+ .htmx-request .htmx-indicator,.htmx-request.htmx-indicator{opacity:1}
+ /* thinking dots */
+ .thinking{display:inline-flex;gap:.4rem;align-items:center;height:1rem;padding:.1rem 0}
+ .thinking i{width:.42rem;height:.42rem;border-radius:50%;display:inline-block;animation:tdot 1.25s ease-in-out infinite}
+ .thinking i:nth-child(1){background:#d98ac0}
+ .thinking i:nth-child(2){background:#7fc9a3;animation-delay:.18s}
+ .thinking i:nth-child(3){background:rgb(31,201,150);animation-delay:.36s}
+ @keyframes tdot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+ /* shimmer placeholder */
+ .shimmer{height:2.4rem;border-radius:.6rem;background:linear-gradient(90deg,#f4ead9 25%,#fcf4e8 50%,#f4ead9 75%);background-size:200% 100%;animation:shim 1.4s linear infinite}
+ @keyframes shim{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+ /* ── Wisp: the assistant familiar — an ethereal floating sparkle-cloud ── */
+ #wisp{position:fixed;right:1.15rem;bottom:1.15rem;z-index:9998;width:76px;height:76px;cursor:pointer;animation:wispbob 6s ease-in-out infinite}
+ #wisp:hover{animation-play-state:paused}
+ @keyframes wispbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+ #wisp svg{width:100%;height:100%;overflow:visible}
+ #wisp .cloudg{filter:drop-shadow(0 1px 5px rgba(31,201,150,.30));transition:filter .3s ease}
+ #wisp:hover .cloudg{filter:drop-shadow(0 1px 9px rgba(31,201,150,.5))}
+ #wisp .aura{transform-box:fill-box;transform-origin:center;animation:wisphalo 5s ease-in-out infinite}
+ @keyframes wisphalo{0%,100%{opacity:.5;transform:scale(.9)}50%{opacity:.85;transform:scale(1.06)}}
+ #wisp .spk{transform-box:fill-box;transform-origin:center;animation:wisptwk 2.6s ease-in-out infinite}
+ #wisp .spk2{animation-delay:.7s}#wisp .spk3{animation-delay:1.4s}
+ @keyframes wisptwk{0%,100%{opacity:.3;transform:scale(.65)}50%{opacity:1;transform:scale(1.15)}}
+ #wisp[data-who="two"] .aura{fill:url(#wauraV)}
+ #wisp[data-who="two"] .spk-main{fill:#9a78e6}
+ #wisp-pop{position:fixed;right:1.15rem;bottom:6.1rem;z-index:9998;width:min(20rem,82vw);background:var(--pico-card-background-color);border:1px solid var(--pico-card-border-color);border-radius:.9rem;box-shadow:0 10px 32px rgba(120,80,100,.22);padding:.75rem .85rem;opacity:0;transform:translateY(8px) scale(.97);pointer-events:none;transition:all .25s ease}
+ #wisp-pop.open{opacity:1;transform:none;pointer-events:auto}
+ #wisp-pop p{margin:0 0 .45rem;font-family:'EB Garamond',serif;font-style:italic;color:#5a3a4a;font-size:1.05rem}
+ #wisp-pop .x{float:right;cursor:pointer;opacity:.45;font-style:normal;line-height:1}
+ #wisp-pop fieldset{margin:0}
+
+ /* ── dark mode: same pink + green signature, inverted for night ───── */
+ [data-theme=dark]{
+   --pico-font-family: 'Libre Baskerville', Georgia, serif;
+   --pico-line-height: 1.65;
+   --pico-border-radius: .7rem;
+   font-size: 70%;
+   --pico-background-color:#17141b;                 /* warm near-black, faint mauve */
+   --pico-color:#ece6ea;
+   --pico-h1-color:#fbeef6; --pico-h2-color:#e7a6d0; --pico-h3-color:#dca0c6;
+   --pico-muted-color:#9c8d97;
+   --pico-muted-border-color:#322a37;
+   --pico-primary:#e29ed0; --pico-primary-hover:#eeb6dd;             /* brighter pink for dark */
+   --pico-primary-background:#c46fa8; --pico-primary-hover-background:#d586ba;
+   --pico-primary-underline:rgba(226,158,208,.4);
+   --pico-primary-inverse:#1a1018;
+   --pico-secondary:#7fc9a3; --pico-secondary-hover:#9bd9b8;        /* mint */
+   --pico-secondary-background:#2f6f54; --pico-secondary-hover-background:#367f60;
+   --pico-secondary-inverse:#eafff5;
+   --pico-contrast:#f3e6ee; --pico-contrast-hover:#ffffff;
+   --pico-card-background-color:#201a26;                            /* lifted panel */
+   --pico-card-border-color:#322a39;
+   --pico-card-sectioning-background-color:#261f2c;
+   --pico-form-element-background-color:#1d1822;
+   --pico-form-element-color:#ece6ea;
+   --pico-form-element-placeholder-color:#8a7d86;
+   --pico-form-element-border-color:#3a2f40;
+   --pico-form-element-active-border-color:#e29ed0;
+   --pico-box-shadow: 0 2px 10px rgba(0,0,0,.45);
+   color-scheme: dark;
+ }
+ [data-theme=dark] body{
+   background-image:
+     radial-gradient(1100px 700px at 12% -10%, rgba(226,158,208,.10), transparent 60%),
+     radial-gradient(900px 600px at 108% 0%, rgba(31,201,150,.10), transparent 55%);
+ }
+ [data-theme=dark] a{ color:#ece6ea; }
+ [data-theme=dark] a:hover{ color:rgb(250,113,113); }              /* coral, unchanged */
+ [data-theme=dark] .brand{ animation:glowDark 6s ease-in-out infinite; }
+ @keyframes glowDark{
+   0%{ color:#ece6ea; text-shadow:none; }
+   50%{ color:rgb(41,221,166); text-shadow:0 0 14px rgba(31,201,150,.6); }
+   100%{ color:#ece6ea; text-shadow:none; }
+ }
+ [data-theme=dark] nav{ background:rgba(40,30,44,.55); }
+ [data-theme=dark] .chip{ background:#3a2030; color:#f0b8d6; }
+ [data-theme=dark] .lens a.on,
+ [data-theme=dark] .created{ color:rgb(41,221,166); }
+ [data-theme=dark] article.muse{ background:linear-gradient(180deg,#241526,#1d1322); }
+ [data-theme=dark] article.muse #muse-text{ color:#e7b8d6; }
+ [data-theme=dark] #wisp-pop p{ color:#e7b8d6; }
+ [data-theme=dark] #push-banner{ background:#241726 !important; border-color:#3a2f40 !important; }
+ [data-theme=dark] .shimmer{ background:linear-gradient(90deg,#241c2a 25%,#2e2433 50%,#241c2a 75%); background-size:200% 100%; }
+ #theme-toggle{ font-style:normal; padding:.2rem .55rem; margin:0; line-height:1; }
+</style>
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+<nav class="container-fluid">
+ <ul><li><strong><a class="brand" href="/">✦ life</a></strong></li></ul>
+ <ul>
+  <li><button class="contrast outline" id="theme-toggle" onclick="toggleTheme()" aria-label="toggle dark mode" title="toggle dark / light">☾</button></li>
+  <li><a href="{% url 'core:note_list' %}">notes</a></li>
+  <li><a href="{% url 'planner:lists' %}">lists</a></li>
+  <li><a href="{% url 'cal:month' %}">calendar</a></li>
+  <li><a href="{% url 'core:uploads' %}">files</a></li>
+  <li><a href="{% url 'core:home_dash' %}">house</a></li>
+  <li><a href="{% url 'core:chat' %}">✦ assistant</a></li>
+  <li><a href="{% url 'core:guide' %}">guide</a></li>
+  {% if user.is_authenticated %}
+   <li><form action="{% url 'logout' %}" method="post" style="margin:0">{% csrf_token %}<button class="secondary outline" style="padding:.2rem .7rem">logout</button></form></li>
+  {% endif %}
+ </ul>
+</nav>
+<script>
+function applyThemeIcon(){var b=document.getElementById('theme-toggle');if(b)b.textContent=document.documentElement.getAttribute('data-theme')==='dark'?'☀':'☾';}
+function toggleTheme(){var d=document.documentElement,n=d.getAttribute('data-theme')==='dark'?'light':'dark';d.setAttribute('data-theme',n);try{localStorage.setItem('life-theme',n);}catch(e){}applyThemeIcon();var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',n==='dark'?'#17141b':'#f5d0c5');}
+applyThemeIcon();
+</script>
+<main class="container">{% if user.is_authenticated %}<div id="push-banner" hidden style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;background:#fdf2f8;border:1px solid var(--pico-card-border-color);border-radius:.7rem;padding:.45rem .8rem;margin-bottom:1rem;font-style:italic">🔔 <span>Turn on reminders on this device</span> <button class="secondary" style="padding:.1rem .7rem;margin:0" onclick="enablePush()">enable</button> <a href="#" style="font-size:.85rem;opacity:.7" onclick="dismissPush();return false">not now</a></div>{% endif %}{% block content %}{% endblock %}</main>
+<div id="loadbar"></div>
+<script>
+(function(){var b=document.getElementById('loadbar'),n=0,timer;
+ function show(){n++;clearTimeout(timer);b.classList.add('on');}
+ function hide(){n=Math.max(0,n-1);if(n===0){clearTimeout(timer);timer=setTimeout(function(){if(n===0)b.classList.remove('on')},150);}}
+ document.body.addEventListener('htmx:beforeRequest',show);
+ document.body.addEventListener('htmx:afterRequest',hide);
+ document.body.addEventListener('htmx:responseError',hide);
+ document.body.addEventListener('htmx:sendError',hide);
+})();
+</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(()=>{});}</script>
+{% if user.is_authenticated %}
+<script>
+window.CSRF="{{ csrf_token }}";
+function urlB64(s){var p="=".repeat((4-s.length%4)%4);var b=(s+p).replace(/-/g,"+").replace(/_/g,"/");var raw=atob(b);var a=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)a[i]=raw.charCodeAt(i);return a;}
+function dismissPush(){try{localStorage.setItem("pushDismiss","1");}catch(_){}var bn=document.getElementById("push-banner");if(bn)bn.hidden=true;}
+async function enablePush(){
+ try{
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)){alert("This browser does not support notifications.");return;}
+  var perm=await Notification.requestPermission(); if(perm!=="granted"){return;}
+  var reg=await navigator.serviceWorker.ready;
+  var kr=await fetch("/push/key/"); var kj=await kr.json(); if(!kj.key){alert("Notifications are not set up on the server yet.");return;}
+  var sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64(kj.key)});
+  await fetch("/push/subscribe/",{method:"POST",headers:{"Content-Type":"application/json","X-CSRFToken":window.CSRF},body:JSON.stringify(sub)});
+  try{localStorage.setItem("pushOn","1");}catch(_){}
+  var bn=document.getElementById("push-banner"); if(bn)bn.hidden=true;
+  fetch("/push/test/",{method:"POST",headers:{"X-CSRFToken":window.CSRF}});
+ }catch(e){console.warn("push enable failed",e);}
+}
+(function(){
+ if(!("serviceWorker" in navigator)||!("PushManager" in window))return;
+ try{if(localStorage.getItem("pushOn")||localStorage.getItem("pushDismiss"))return;}catch(_){}
+ if(typeof Notification!=="undefined"&&Notification.permission==="denied")return;
+ var bn=document.getElementById("push-banner"); if(bn)bn.hidden=false;
+})();
+</script>
+{% endif %}
+<script src="{% static 'js/voice.js' %}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

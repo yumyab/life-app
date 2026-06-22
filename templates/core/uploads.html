@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}life · files{% endblock %}
+{% block content %}
+<h2>files</h2>
+<form method="post" action="{% url 'core:upload_file' %}" enctype="multipart/form-data">{% csrf_token %}
+ <fieldset role="group"><input type="file" name="file" required><button type="submit">upload</button></fieldset>
+ <small class="muted">stored on your devbox · also on the <code>\\devbox\shared</code> drive</small>
+</form>
+<div class="grid">
+ {% for u in items %}
+ <article style="margin:.4rem 0">
+  {% if u.is_image %}<a href="{% url 'core:serve_upload' u.pk %}" target="_blank"><img src="{% url 'core:serve_upload' u.pk %}" alt="{{ u.name }}" style="max-height:150px;border-radius:.5rem"></a>{% endif %}
+  <div><a href="{% url 'core:serve_upload' u.pk %}" target="_blank">{{ u.name }}</a></div>
+  <div class="chips"><span class="chip">{{ u.get_visibility_display }}</span><span class="chip">{{ u.created_by.username }}</span></div>
+  <form method="post" action="{% url 'core:delete_upload' u.pk %}" onsubmit="return confirm('delete?')" style="margin:0"><button class="secondary outline" style="padding:.1rem .5rem">delete</button></form>
+ </article>
+ {% empty %}<p class="muted">no files yet.</p>{% endfor %}
+</div>
+<a href="/">← home</a>
+{% endblock %}

@@ -1,0 +1,286 @@
+/* Add your CSS styles here */
+/* Navigation bar styles */
+
+body {
+  padding: 1%;
+  height: 100vh;
+  font-family: "Libre Baskerville", serif;
+}
+
+*,
+::after,
+::before {
+  box-sizing: content-box;
+}
+
+.navbar {
+  overflow: hidden;
+  background-color: #f5d0c5;
+  /* Pastel pink */
+
+  height: 50px;
+  margin: 0px auto 20px auto;
+  width: 70%;
+  opacity: 0;
+  transition: opacity 0.5s ease-in-out;
+  z-index: 10;
+  color: black;
+}
+
+.navbar a {
+  float: left;
+  font-size: 16px;
+  color: black;
+  text-align: center;
+  padding: 10px 10px 10px 10px;
+  text-decoration: none;
+  font-family: "Baskerville";
+  opacity: 60%;
+  transition: opacity 0.5s ease-in-out;
+}
+
+.navbar a:hover {
+  background-color: #b5f1ce;
+  /* Pastel green */
+  opacity: 1;
+}
+
+.navbar:hover {
+  opacity: 1;
+}
+
+.image-container {
+  float: left;
+  width: 100px;
+  max-width: 200px;
+  position: fixed;
+  z-index: 0;
+  opacity: 0.7;
+  bottom: 50px;
+  padding-left: 1%;
+  transition: width 0.5s ease-in-out, opacity 0.5s ease-in-out;
+  z-index: 10;
+}
+
+.image-container:hover {
+  opacity: 1;
+  width: 40%;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+h1 {
+  font-style: italic;
+  color: #000000;
+  text-decoration: none;
+  font-family: "Garamond";
+  font-size: 10rem;
+  position: relative;
+  padding-bottom: 5%;
+  text-align: right;
+  animation: glow 5s ease-in-out infinite;
+}
+
+@keyframes glow {
+  0% {
+    color: #000000;
+    text-shadow: none;
+  }
+
+  50% {
+    color: rgb(31, 201, 150);
+    text-shadow: 0 0 10px rgb(31, 201, 150);
+  }
+
+  100% {
+    color: #000000;
+    text-shadow: none;
+  }
+}
+
+a {
+  font-style: italic;
+  color: #000000;
+  transition: color 0.2s ease-in-out;
+  text-decoration: none;
+  font-family: "Baskerville";
+}
+
+a:hover {
+  color: rgb(250, 113, 113);
+}
+
+.created {
+  text-align: right;
+  color: rgb(31, 201, 150);
+  font-style: italic;
+  opacity: 80%;
+}
+
+/* Add more styles as needed */
+.container {
+  max-width: 100vh;
+  margin: 0 auto;
+  text-align: left;
+  border-radius: 1%;
+}
+
+.canvas-container {
+  margin-top: 10px;
+}
+
+.canvas {
+  border: 1px solid black;
+}
+
+.hidden {
+  display: none;
+}
+
+p {
+  white-space: pre-wrap;
+}
+
+.note {
+  position: relative;
+  margin-bottom: 40px;
+  opacity: 50%;
+  padding: 10px;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-height: 100px;
+  transition: max-width 0.5s ease-in-out, opacity 0.5s ease-in-out;
+}
+
+.note:hover {
+  opacity: 100%;
+  max-height: none;
+  overflow: none;
+}
+
+.text-to-speech {
+  font-family: "Garamond";
+  background-color: #ffffff00;
+  color: rgb(0, 0, 0);
+  border: 2px;
+  border-radius: 5px;
+  cursor: pointer;
+  width: auto;
+  opacity: 60%;
+  right: -94%;
+  top: 10%;
+  position: relative;
+  text-align: center;
+  text-decoration: none;
+  text-transform: lowercase;
+  font-style: italic;
+  transition: opacity 0.5s ease-in-out;
+}
+
+button[type="submit"] {
+  font-family: "Garamond";
+  background-color: #ffffff00;
+  color: rgb(0, 0, 0);
+  border: 2px;
+  border-radius: 5px;
+  cursor: pointer;
+  width: auto;
+  opacity: 60%;
+  right: -90%;
+  position: relative;
+  text-align: center;
+  text-decoration: none;
+  text-transform: lowercase;
+  font-style: italic;
+  transition: opacity 0.5s ease-in-out;
+}
+
+button:hover {
+  opacity: 100%;
+  background-color: #fcc3f2be;
+}
+
+.note:before {
+  content: "";
+  position: absolute;
+  top: -20px;
+  left: -20px;
+  width: 30px;
+  height: 30px;
+  background-color: #f5d0c5;
+  /* Pastel pink */
+  border-radius: 50%;
+  z-index: -1;
+}
+
+.note img {
+  display: inline-block;
+  min-width: auto;
+  height: 250px;
+}
+
+/* note form */
+
+.note-form {
+  background-color: #f8f4f4;
+  padding: 20px;
+  border-radius: 5px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.note-form .form-group {
+  margin-bottom: 20px;
+}
+
+.note-form label {
+  font-weight: bold;
+  color: #6c757d;
+}
+
+.note-form .form-control {
+  border-color: #e9dada;
+}
+
+.note-form .btn-primary {
+  background-color: #fcc3f2;
+  border-color: #fcc3f2;
+  color: #fff;
+}
+
+.note-form .btn-primary:hover {
+  background-color: #f8a5d9;
+  border-color: #f8a5d9;
+}
+
+.note-form .btn-danger {
+  background-color: #f5d0c5;
+  border-color: #f5d0c5;
+  color: #fff;
+}
+
+.note-form .btn-danger:hover {
+  background-color: #eebbaa;
+  border-color: #eebbaa;
+}
+
+@media only screen and (max-width: 1000px) {
+  .image-container {
+    position: relative;
+    margin-bottom: 100px;
+    margin-top: 50px;
+    margin: 0 auto;
+    float: none;
+  }
+}
+
+@media only screen and (max-width: 600px) {
+  .container {
+    max-width: 100%;
+    padding: 0 10px;
+  }
+}

@@ -1,0 +1,20 @@
+{% if not configured %}
+ <p class="muted">Google Calendar isn’t set up on the server yet.</p>
+{% elif connected %}
+ {% if error %}
+  <p class="muted">couldn’t reach Google Calendar.
+   <a href="#" hx-get="{% url 'cal:google_card' %}" hx-target="#gcal-body" hx-swap="innerHTML">retry</a></p>
+ {% else %}
+  <ul class="dlist">
+   {% for ev in events %}
+    <li><a href="{{ ev.url }}" target="_blank" rel="noopener">{{ ev.title }}</a>
+     <span class="chip">{% if ev.all_day %}{{ ev.when|date:"D j M" }}{% else %}{{ ev.when|date:"D j M, H:i" }}{% endif %}</span></li>
+   {% empty %}<li class="empty"><small>nothing upcoming on Google.</small></li>{% endfor %}
+  </ul>
+  <small class="muted" style="display:block;margin-top:.4rem">
+   {{ email }} · <a href="#" hx-post="{% url 'cal:google_disconnect' %}" hx-target="#gcal-body" hx-swap="innerHTML" hx-confirm="Disconnect Google Calendar?">disconnect</a></small>
+ {% endif %}
+{% else %}
+ <p class="muted">See your upcoming Google Calendar events here.</p>
+ <a role="button" class="secondary" href="{% url 'cal:google_connect' %}" style="padding:.25rem .8rem">connect Google Calendar</a>
+{% endif %}

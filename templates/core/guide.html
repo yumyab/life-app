@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}life · guide{% endblock %}
+{% block head %}<style>
+ .g article{margin:.5rem 0}
+ .g header strong{font-family:'EB Garamond',serif;font-style:italic;font-size:1.1rem}
+ .g p{margin:.3rem 0 0}
+ .g em{font-style:italic;color:rgb(31,201,150)}
+</style>{% endblock %}
+{% block content %}
+<hgroup><h2>✦ how it works</h2><p class="muted">a little world I made for Erica and me. everything is either <em>ours</em> or <em>mine</em>.</p></hgroup>
+<div class="g">
+
+<article><header><strong>ours · mine · hers</strong></header>
+<p>every task, note, list and event is <em>ours</em> (shared) or <em>mine</em> (private). the lens up top filters between them — we each see the other's <em>ours</em>, never the other's <em>mine</em>.</p></article>
+
+<article><header><strong>tasks</strong></header>
+<p>our shared to-dos. type in the box, tap the circle to finish. add a due date or an owner, or leave it for whoever gets there first.</p></article>
+
+<article><header><strong>lists</strong></header>
+<p>checklists we both touch — groceries, errands, packing. tap to tick; it remembers who ticked it.</p></article>
+
+<article><header><strong>notes</strong></header>
+<p>anything we write; add an image. five ways to see them — <em>list</em>, <em>ocean</em> (drift them on a tide), <em>tree</em> (by folder), <em>timeline</em> (by day), <em>planet</em> (a night sky). on the ocean, drag a note near a folder to file it.</p></article>
+
+<article class="muse"><header><strong>🜂 word salad</strong></header>
+<p>a muse, not a search. it cuts our notes into free, dreamlike word-association — psychobabble on the surface, our own buried themes underneath. <em>word salad</em> is a free local cut-up; <em>✦ (ai)</em> is Claude speaking in tongues. both only <em>add</em> to a note — never overwrite.</p></article>
+
+<article><header><strong>calendar</strong></header>
+<p>our shared events + task due-dates, by month. tap <em>+ event</em> to add. subscribe the feed link on a phone once and it shows up in the real calendar, reminders and all.</p></article>
+
+<article><header><strong>files</strong></header>
+<p>photos or small files we drop in. they live on our own devbox drive — <code>\\devbox\shared</code> — not anyone else's cloud.</p></article>
+
+<article><header><strong>✦ assistant</strong></header>
+<p>Claude, for our household. <em>ask</em> ("what's on this week?") or <em>tell</em> ("add milk to groceries", "remind me to call the plumber friday"). it reads and acts on our shared things, never the other's private ones.</p></article>
+
+<article><header><strong>on our phones</strong></header>
+<p>open it in a browser, sign in once (tick <em>stay signed in</em>), then <em>Add to Home Screen</em> — it becomes an app, and we stay logged in.</p></article>
+
+</div>
+<a href="/">← home</a>
+{% endblock %}

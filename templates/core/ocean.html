@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}life · ocean{% endblock %}
+{% block head %}<style>
+ #stage{position:fixed;left:0;right:0;top:58px;bottom:0;background:#e0f7fa;}
+ #search{position:fixed;top:64px;left:1rem;z-index:20;max-width:190px;background:#ffffffcc}
+ .viewbar{position:fixed;top:64px;right:1rem;z-index:20}
+</style>{% endblock %}
+{% block content %}
+<input id="search" placeholder="search…">
+<div class="viewbar">{% include "core/_views_nav.html" %}</div>
+<div id="stage" data-theme="ocean"></div>
+<small style="position:fixed;bottom:.5rem;left:1rem;z-index:20" class="muted">drag to arrange · drag near a folder to file · double-tap to open</small>
+{% endblock %}
+{% block scripts %}<script src="https://unpkg.com/konva@9/konva.min.js"></script><script src="{% static 'js/canvas.js' %}"></script>{% endblock %}

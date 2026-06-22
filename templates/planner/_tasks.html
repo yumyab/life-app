@@ -1,0 +1,17 @@
+<ul id="task-list" class="tasks">
+{% for t in tasks %}
+ <li>
+  <form hx-post="{% url 'planner:task_toggle' t.pk %}" hx-target="#task-list" hx-swap="outerHTML" style="margin:0">
+   <label><input type="checkbox" onchange="this.form.requestSubmit()"> {{ t.title }}</label>
+  </form>
+  <div class="chips">
+   {% if t.due_date %}<span class="chip">📅 {{ t.due_date|date:"j M" }}</span>{% endif %}
+   {% if t.assignee %}<span class="chip">👤 {{ t.assignee.username|title }}</span>{% endif %}
+   <span class="chip">{{ t.get_visibility_display }}</span>
+   <span class="chip">· {{ t.created_by.username|title }}</span>
+  </div>
+ </li>
+{% empty %}
+ <li><small>Nothing open — nice. 🎉</small></li>
+{% endfor %}
+</ul>

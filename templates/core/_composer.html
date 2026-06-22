@@ -1,0 +1,25 @@
+{% comment %}Feature-rich input. One box → smart-default ✦ capture, with chat / note overrides.
+Posts the textarea (name="message") to whichever endpoint the chosen action uses.{% endcomment %}
+<form id="composer" class="ask-form"
+      hx-post="{% url 'core:capture' %}" hx-target="#capture-result" hx-swap="innerHTML"
+      hx-on::after-request="if(event.detail.successful){composerClear();}">
+ <textarea id="composer-input" name="message" rows="3"
+   placeholder="brain-dump anything…  tasks · groceries · ideas · events"
+   oninput="composerGrow(this)" required></textarea>
+ <div class="ask-row">
+  <small class="muted modehint">✦ capture files it for you — or send it to <em>chat</em> / save a <em>note</em></small>
+  <span class="btns">
+   <button type="button" class="mic-btn secondary outline" data-mic-target="#composer-input"
+     title="dictate — speak and it fills the box">🎙</button>
+   <button type="button" class="secondary outline"
+     hx-post="{% url 'core:hub_ask' %}" hx-include="#composer" hx-swap="none"
+     title="open a chat with the assistant">chat</button>
+   <button type="button" class="secondary outline"
+     hx-post="{% url 'core:quick_note' %}" hx-include="#composer" hx-target="#capture-result" hx-swap="innerHTML"
+     hx-on::after-request="if(event.detail.successful){composerClear();}"
+     title="save this as a note">note</button>
+   <button type="submit" title="capture — files into tasks, lists, notes or calendar">✦ capture it</button>
+  </span>
+ </div>
+ <div id="capture-result"></div>
+</form>

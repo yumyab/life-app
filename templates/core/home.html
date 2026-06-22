@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}life · house{% endblock %}
+{% block content %}
+<hgroup><h2>🏠 house</h2><p class="muted">your lights, speakers & sensors — via Home Assistant.</p></hgroup>
+{% if configured %}
+{% include "core/_home_panel.html" %}
+<p style="margin-top:.6rem"><button class="secondary outline" hx-post="{% url 'core:home_action' %}" hx-vals='{"action":"refresh"}' hx-target="#home-panel" hx-swap="outerHTML">↻ refresh</button></p>
+{% else %}
+<article>
+ <header><strong>connect Home Assistant</strong></header>
+ <p>Link Home Assistant so life can show — and control — your lights, WiiM speakers, scenes and sensors.</p>
+ <ol>
+  <li>In Home Assistant → your <strong>profile</strong> (bottom-left) → <strong>Security</strong> → <strong>Long-lived access tokens</strong> → <strong>Create token</strong> (name it <code>life</code>) → copy it.</li>
+  <li>Add to <code>~/projects/life/.env</code>: &nbsp;<code>HA_TOKEN=…</code> &nbsp;<small class="muted">(HA_URL is preset to {{ ha_url }})</small></li>
+  <li><code>cd ~/projects/life && docker compose up -d</code></li>
+ </ol>
+</article>
+{% endif %}
+<a href="/">← home</a>
+{% endblock %}

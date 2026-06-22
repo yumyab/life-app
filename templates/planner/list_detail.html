@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}life · {{ board.name }}{% endblock %}
+{% block content %}
+<hgroup><h2>{{ board.name }}</h2><p>{{ board.get_visibility_display }} · {{ board.created_by.username|title }}</p></hgroup>
+<form hx-post="{% url 'planner:item_add' board.pk %}" hx-target="#items" hx-swap="outerHTML" hx-on::after-request="this.reset()">
+ <fieldset role="group"><input name="text" placeholder="Add item…" required autocomplete="off"><button type="submit">Add</button></fieldset>
+</form>
+{% include "planner/_items.html" %}
+<a href="{% url 'planner:lists' %}">← lists</a>
+{% endblock %}

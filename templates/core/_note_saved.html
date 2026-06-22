@@ -1,0 +1,1 @@
+{% if note %}<p class="capture-done">saved ✓ · <a href="{% url 'core:note_edit' note.pk %}">{{ note.title }}</a></p>{% endif %}

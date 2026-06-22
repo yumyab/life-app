@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}life · timeline{% endblock %}
+{% block content %}
+{% include "core/_views_nav.html" %}
+<h2>timeline</h2>
+{% for day, notes in groups %}
+ <article>
+  <header class="created">{{ day|date:"l, j F Y"|default:"undated" }}</header>
+  <ul>{% for n in notes %}<li><a href="{% url 'core:note_edit' n.pk %}">{{ n.title }}</a> <span class="chip">{{ n.get_visibility_display }}</span></li>{% endfor %}</ul>
+ </article>
+{% empty %}<p class="muted">no notes yet.</p>{% endfor %}
+{% endblock %}

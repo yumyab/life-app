@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}life · notes{% endblock %}
+{% block content %}
+{% include "core/_views_nav.html" %}
+<h2>Notes <a href="{% url 'core:note_new' %}" role="button" class="outline" style="float:right;padding:.2rem .8rem">+ New</a></h2>
+
+<form role="search" action="{% url 'core:note_list' %}" method="get" style="margin:.4rem 0 .2rem">
+ <fieldset role="group">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search your notes…" autocomplete="off">
+  <button type="submit">search</button>
+ </fieldset>
+</form>
+{% if q %}<p class="muted"><small>{{ notes|length }} result{{ notes|length|pluralize }} for “{{ q }}”{% if semantic %} · by meaning ✦{% else %} · by keyword{% endif %} · <a href="{% url 'core:note_list' %}">clear</a></small></p>{% endif %}
+
+<ul>
+ {% for n in notes %}
+  <li>{% if n.image %}<img src="{% url 'core:note_image' n.pk %}" alt="" style="width:34px;height:34px;object-fit:cover;border-radius:50%;vertical-align:middle;margin-right:.4rem">{% endif %}<a href="{% url 'core:note_edit' n.pk %}">{{ n.title }}</a>
+   <span class="chip">{{ n.get_visibility_display }}</span>
+   <span class="chip">{{ n.created_by.username|title }}</span></li>
+ {% empty %}<li><small>{% if q %}No notes matched.{% else %}No notes yet.{% endif %}</small></li>{% endfor %}
+</ul>
+<a href="/">← home</a>
+{% endblock %}

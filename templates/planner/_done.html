@@ -1,0 +1,13 @@
+<ul id="done-list" class="tasks">
+{% for t in tasks %}
+ <li>
+  <span><s>{{ t.title }}</s></span>
+  <div class="chips">
+   {% if t.done_at %}<span class="chip">✓ {{ t.done_at|date:"D j M, H:i" }}</span>{% endif %}
+   <span class="chip">{{ t.get_visibility_display }}</span>
+   <span class="chip">{{ t.created_by.username }}</span>
+   <button class="secondary outline" style="padding:.05rem .55rem;font-style:italic" hx-post="{% url 'planner:task_restore' t.pk %}" hx-target="#done-list" hx-swap="outerHTML">↩ restore</button>
+  </div>
+ </li>
+{% empty %}<li><small class="muted">no completed tasks yet.</small></li>{% endfor %}
+</ul>

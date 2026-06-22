@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+/* ---- login: animated aurora + glass card (scoped to .auth) ---- */
+.auth{ position:relative; min-height:calc(100vh - 9rem); display:flex; align-items:center; justify-content:center; }
+.auth .aurora{ position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
+.auth .aurora span{ position:absolute; border-radius:50%; filter:blur(70px); opacity:.55; animation:drift 18s ease-in-out infinite; }
+.auth .aurora .a1{ width:34rem; height:34rem; left:-8rem; top:-10rem; background:radial-gradient(circle,rgba(226,158,208,.55),transparent 70%); }
+.auth .aurora .a2{ width:30rem; height:30rem; right:-7rem; top:2rem; background:radial-gradient(circle,rgba(41,221,166,.5),transparent 70%); animation-delay:-6s; }
+.auth .aurora .a3{ width:26rem; height:26rem; left:30%; bottom:-12rem; background:radial-gradient(circle,rgba(250,113,113,.32),transparent 70%); animation-delay:-11s; }
+:root:not([data-theme=dark]) .auth .aurora span{ opacity:.4; }
+@keyframes drift{
+  0%{ transform:translate(0,0) scale(1); }
+  33%{ transform:translate(3rem,-2rem) scale(1.08); }
+  66%{ transform:translate(-2rem,2.5rem) scale(.95); }
+  100%{ transform:translate(0,0) scale(1); }
+}
+.auth article{
+  max-width:24rem; width:100%; margin:0; padding:2.4rem 2.2rem 2rem;
+  background:var(--pico-card-background-color);
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+  border:1px solid var(--pico-card-border-color);
+  box-shadow:0 18px 50px rgba(0,0,0,.28);
+  animation:rise .7s cubic-bezier(.21,.9,.3,1) both;
+}
+@keyframes rise{ from{ opacity:0; transform:translateY(18px) scale(.98); } to{ opacity:1; transform:none; } }
+.auth hgroup{ text-align:center; margin-bottom:1.6rem; }
+.auth .mark{ font-size:2.6rem; line-height:1; display:inline-block; animation:spark 5s ease-in-out infinite; }
+@keyframes spark{ 0%,100%{ color:var(--pico-h1-color); text-shadow:none; } 50%{ color:rgb(41,221,166); text-shadow:0 0 18px rgba(41,221,166,.6); } }
+.auth h1{ margin:.3rem 0 .1rem; font-size:1.9rem; }
+.auth hgroup p{ margin:0; font-style:italic; color:var(--pico-muted-color); }
+.auth label{ display:block; }
+.auth label + label{ margin-top:.5rem; }
+.auth form input{ transition:border-color .25s ease, box-shadow .25s ease; }
+.auth form input:focus{ box-shadow:0 0 0 3px rgba(226,158,208,.25); }
+.auth button[type=submit]{ width:100%; margin-top:1.1rem; position:relative; overflow:hidden; }
+.auth button[type=submit]::after{ /* sheen sweep */
+  content:""; position:absolute; inset:0; transform:translateX(-120%);
+  background:linear-gradient(110deg,transparent,rgba(255,255,255,.35),transparent);
+}
+.auth button[type=submit]:hover::after{ animation:sheen .8s ease; }
+@keyframes sheen{ to{ transform:translateX(120%); } }
+.auth .err{ color:var(--pico-del-color); text-align:center; font-style:italic; margin:0 0 .9rem; animation:shake .4s ease; }
+@keyframes shake{ 0%,100%{ transform:translateX(0);} 25%{ transform:translateX(-5px);} 75%{ transform:translateX(5px);} }
+@media (prefers-reduced-motion: reduce){
+  .auth .aurora span, .auth .mark, .auth article{ animation:none !important; }
+  .auth button[type=submit]:hover::after{ animation:none; }
+}
+</style>
+<div class="auth">
+  <div class="aurora" aria-hidden="true"><span class="a1"></span><span class="a2"></span><span class="a3"></span></div>
+  <article>
+    <hgroup>
+      <span class="mark">✦</span>
+      <h1>life</h1>
+      <p>welcome back</p>
+    </hgroup>
+    {% if form.errors %}<p class="err">that didn't work — check your details.</p>{% endif %}
+    <form method="post">{% csrf_token %}
+      <label>username {{ form.username }}</label>
+      <label>password {{ form.password }}</label>
+      <button type="submit">sign in</button>
+    </form>
+  </article>
+</div>
+{% endblock %}

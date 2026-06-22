@@ -1,0 +1,16 @@
+<div id="muse-panel">
+{% if salad %}
+<article class="muse">
+ <header>🜂 word salad{% if ai %} ✦ (ai){% endif %}{% if seed %} <small>· seed {{ seed }}</small>{% endif %}</header>
+ <p id="muse-text">{{ salad|linebreaksbr }}</p>
+ <div role="group">
+  <button type="button" class="contrast" onclick="museInsert()">insert ↓</button>
+  {% if not ai %}<button type="button" class="secondary outline" hx-post="{% url 'core:note_salad' %}" hx-include="[name='content']" hx-target="#muse-panel" hx-swap="outerHTML">again</button>{% endif %}
+ </div>
+</article>
+{% elif error == 'no_credentials' %}
+<article class="muse"><small class="muted">✦ (ai) needs a key — add <code>ANTHROPIC_API_KEY</code> (or <code>CF_ACCOUNT_ID</code>+<code>CF_API_TOKEN</code>) to <code>.env</code>. the free local word salad works now.</small></article>
+{% elif error %}
+<article class="muse"><small class="muted">✦ (ai) unavailable: {{ error }}. the free local word salad works.</small></article>
+{% endif %}
+</div>

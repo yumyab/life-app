@@ -1,0 +1,11 @@
+<ul id="items" class="tasks">
+{% for it in board.items.all %}
+ <li>
+  <form hx-post="{% url 'planner:item_toggle' it.pk %}" hx-target="#items" hx-swap="outerHTML" style="margin:0">
+   <label><input type="checkbox" {% if it.done %}checked{% endif %} onchange="this.form.requestSubmit()">
+    {% if it.done %}<s>{{ it.text }}</s>{% else %}{{ it.text }}{% endif %}</label>
+  </form>
+  {% if it.done and it.done_by %}<div class="chips"><span class="chip">✓ {{ it.done_by.username|title }}</span></div>{% endif %}
+ </li>
+{% empty %}<li><small>Empty list.</small></li>{% endfor %}
+</ul>
