@@ -21,9 +21,9 @@ life is a self-hosted home dashboard and notes app for one or two people. It kee
 
 ## The canvas note views
 
-| Planets | Ocean |
+| Planets | Tree |
 | --- | --- |
-| ![Planet view](docs/screenshots/planet.png) | ![Ocean view](docs/screenshots/ocean.png) |
+| ![Planet view](docs/screenshots/planet.png) | ![Tree view](docs/screenshots/tree.png) |
 
 ## More views
 
